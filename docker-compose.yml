@@ -1,0 +1,38 @@
+# version: '3.8'
+services:
+  jenkins:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: jenkins
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    volumes:
+      - ./jenkins_data:/var/jenkins_home
+      - /home/kevin.alnizar/docker-file/server-app:/var/project # project home
+    environment:
+      - TZ=Asia/Jakarta
+      # - JAVA_OPTS=-Xmx1g -Xms256m -XX:+UseG1GC
+    user: "1003:1005"
+    networks:
+      - jenkins_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/login"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          memory: 800M
+          cpus: '0.8'
+          pids: 150
+
+volumes:
+  jenkins_home:
+
+networks:
+  jenkins_network:
+
